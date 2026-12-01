@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sheru AI Studio</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
@@ -22,6 +23,7 @@ h2{color:#e8b849}
 .card h3{color:#e8b849}
 .card p{font-size:13px;color:#aaa}
 button{background:#d6a638;color:#111;border:0;padding:12px 16px;border-radius:8px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
 .nav{display:flex;gap:8px;overflow:auto;padding:12px 0}
 .nav button{white-space:nowrap;background:#222;color:white}
 .nav button.active{background:#d6a638;color:#111}
@@ -29,11 +31,16 @@ button{background:#d6a638;color:#111;border:0;padding:12px 16px;border-radius:8p
 .panel.active{display:block}
 input,textarea,select{width:100%;padding:13px;margin:8px 0 15px;background:#252525;color:white;border:1px solid #555;border-radius:8px}
 label{color:#ddd;font-size:14px}
-.result{background:#252525;padding:14px;border-radius:9px;margin-top:12px;white-space:pre-wrap}
+.result{background:#252525;padding:14px;border-radius:9px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+hr{margin:22px 0;border-color:#555}
 footer{text-align:center;color:#888;padding:25px;font-size:12px}
-@media(max-width:480px){.cards{grid-template-columns:1fr}.welcome h2{font-size:21px}}
+@media(max-width:480px){
+.cards{grid-template-columns:1fr}
+.welcome h2{font-size:21px}
+}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -42,6 +49,7 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 </header>
 
 <main>
+
 <section class="welcome">
 <p>WELCOME TO YOUR CREATOR STUDIO</p>
 <h2>नमस्ते Creator! 👋</h2>
@@ -49,10 +57,29 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 </section>
 
 <div class="cards">
-<div class="card"><h3>🎬 AI Video Maker</h3><p>अपनी कहानी से वीडियो बनाने की कोशिश करें।</p><button onclick="show('video')">Open Video Maker</button></div>
-<div class="card"><h3>📤 YouTube Upload</h3><p>वीडियो अपलोड की जानकारी तैयार करें।</p><button onclick="show('upload')">Open Upload</button></div>
-<div class="card"><h3>🎨 Channel Customizer</h3><p>अपने चैनल की जानकारी तैयार करें।</p><button onclick="show('channel')">Customize Channel</button></div>
-<div class="card"><h3>🖼️ Thumbnail Maker</h3><p>अपने वीडियो का थंबनेल प्रीव्यू देखें।</p><button onclick="show('thumb')">Open Thumbnail</button></div>
+<div class="card">
+<h3>🎬 AI Video Maker</h3>
+<p>अपनी कहानी से वीडियो बनाने की कोशिश करें।</p>
+<button onclick="show('video')">Open Video Maker</button>
+</div>
+
+<div class="card">
+<h3>📤 YouTube Upload</h3>
+<p>वीडियो अपलोड की जानकारी तैयार करें।</p>
+<button onclick="show('upload')">Open Upload</button>
+</div>
+
+<div class="card">
+<h3>🎨 Channel Customizer</h3>
+<p>अपने चैनल की जानकारी तैयार करें।</p>
+<button onclick="show('channel')">Customize Channel</button>
+</div>
+
+<div class="card">
+<h3>🖼️ Thumbnail Maker</h3>
+<p>अपने वीडियो का थंबनेल प्रीव्यू देखें।</p>
+<button onclick="show('thumb')">Open Thumbnail</button>
+</div>
 </div>
 
 <div class="nav">
@@ -62,10 +89,15 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 <button onclick="show('thumb',this)">Thumbnail</button>
 </div>
 
+<!-- VIDEO MAKER -->
+
 <section id="video" class="panel active">
+
 <h2>🎬 AI Video Maker</h2>
+
 <label>अपनी वीडियो कहानी लिखें</label>
 <textarea id="story" rows="4" placeholder="अपनी कहानी लिखें..."></textarea>
+
 <label>वीडियो की अवधि</label>
 <select id="duration">
 <option>30 Seconds</option>
@@ -73,64 +105,140 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 <option>2 Minutes</option>
 <option>5 Minutes</option>
 </select>
+
 <button id="createBtn" onclick="makeStory()">Create AI Video</button>
-<div id="script" class="result">आपकी वीडियो यहाँ दिखाई देगी।</div>
+
+<div id="script" class="result">
+आपकी वीडियो यहाँ दिखाई देगी।
+</div>
+
+<hr>
+
+<!-- AGNES AI STORY GENERATOR -->
+
+<h2>🤖 Sheru AI Story Generator</h2>
+
+<label>अपनी कहानी का विषय लिखें</label>
+<textarea id="aiPrompt" rows="4" placeholder="एक शेर की रोमांचक कहानी लिखो..."></textarea>
+
+<label>कहानी की भाषा</label>
+<select id="aiLanguage">
+<option>Hindi</option>
+<option>English</option>
+<option>Punjabi</option>
+</select>
+
+<button id="aiBtn" onclick="generateAIStory()">
+Generate AI Story
+</button>
+
+<button onclick="copyStory()" style="margin-left:5px">
+Copy Story
+</button>
+
+<div id="aiResult" class="result">
+🦁 आपकी AI कहानी यहाँ दिखाई देगी।
+</div>
+
 </section>
 
+<!-- YOUTUBE UPLOAD -->
+
 <section id="upload" class="panel">
+
 <h2>📤 YouTube Video Upload</h2>
+
 <label>वीडियो चुनें</label>
 <input type="file" id="videoFile" accept="video/*">
+
 <label>वीडियो का Title</label>
 <input id="title" placeholder="वीडियो का टाइटल">
+
 <label>Description</label>
 <textarea id="description" rows="3"></textarea>
+
 <label>Visibility</label>
 <select id="visibility">
 <option>Public</option>
 <option>Private</option>
 <option>Unlisted</option>
 </select>
+
 <button onclick="prepareUpload()">Prepare Upload</button>
-<div id="uploadResult" class="result">Upload की जानकारी यहाँ दिखाई देगी।</div>
+
+<div id="uploadResult" class="result">
+Upload की जानकारी यहाँ दिखाई देगी।
+</div>
+
 </section>
+
+<!-- CHANNEL CUSTOMIZER -->
 
 <section id="channel" class="panel">
+
 <h2>🎨 Channel Customizer</h2>
+
 <label>Channel Name</label>
 <input id="channelName" placeholder="Sheru Official">
+
 <label>Channel Description</label>
 <textarea id="channelDesc" rows="4"></textarea>
+
 <label>Channel Logo</label>
 <input type="file" accept="image/*" id="logoFile">
+
 <label>Channel Banner</label>
 <input type="file" accept="image/*" id="bannerFile">
+
 <button onclick="saveChannel()">Save Channel Details</button>
-<div id="channelResult" class="result">आपकी चैनल जानकारी यहाँ दिखाई देगी।</div>
+
+<div id="channelResult" class="result">
+आपकी चैनल जानकारी यहाँ दिखाई देगी।
+</div>
+
 </section>
+
+<!-- THUMBNAIL MAKER -->
 
 <section id="thumb" class="panel">
+
 <h2>🖼️ Thumbnail Maker</h2>
+
 <label>Thumbnail Text</label>
 <input id="thumbText" placeholder="मेरी नई कहानी">
+
 <label>Image चुनें</label>
 <input type="file" id="thumbFile" accept="image/*">
+
 <button onclick="previewThumb()">Preview Thumbnail</button>
-<div id="thumbResult" class="result">Thumbnail का प्रीव्यू यहाँ आएगा।</div>
+
+<div id="thumbResult" class="result">
+Thumbnail का प्रीव्यू यहाँ आएगा।
+</div>
+
 </section>
+
 </main>
 
-<footer>© 2026 SHERU AI STUDIO | Made for Creators 🦁</footer>
+<footer>
+© 2026 SHERU AI STUDIO | Made for Creators 🦁
+</footer>
 
 <script>
+
 function show(id,btn){
 document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
 document.getElementById(id).classList.add('active');
+
 document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+
 if(btn)btn.classList.add('active');
 }
 
+// VIDEO GENERATOR
+
 async function makeStory(){
+
 let s=document.getElementById('story').value.trim();
 let d=document.getElementById('duration').value;
 let result=document.getElementById('script');
@@ -143,9 +251,11 @@ return;
 
 button.disabled=true;
 button.textContent='Creating...';
+
 result.textContent='🦁 Sheru AI वीडियो बनाने की कोशिश कर रहा है। कृपया प्रतीक्षा करें।';
 
 try{
+
 const response=await fetch('/.netlify/functions/generate-video',{
 method:'POST',
 headers:{'Content-Type':'application/json'},
@@ -155,11 +265,14 @@ prompt:s+'. Create a cinematic video of approximately '+d
 });
 
 if(!response.ok){
+
 let message='Video generation failed';
+
 try{
 const error=await response.json();
 message=error.error||message;
 }catch(e){}
+
 throw new Error(message);
 }
 
@@ -173,6 +286,7 @@ video.src=videoUrl;
 video.controls=true;
 video.playsInline=true;
 video.style.width='100%';
+
 result.appendChild(video);
 
 const download=document.createElement('a');
@@ -181,6 +295,7 @@ download.download='sheru-ai-video.mp4';
 download.textContent='⬇️ Download Video';
 download.style.display='block';
 download.style.marginTop='12px';
+
 result.appendChild(download);
 
 }catch(error){
@@ -189,38 +304,139 @@ result.textContent='❌ '+error.message;
 button.disabled=false;
 button.textContent='Create AI Video';
 }
+
 }
 
+// AGNES AI STORY GENERATOR
+
+async function generateAIStory(){
+
+const prompt=document.getElementById('aiPrompt').value.trim();
+const language=document.getElementById('aiLanguage').value;
+const result=document.getElementById('aiResult');
+const button=document.getElementById('aiBtn');
+
+if(!prompt){
+alert('पहले कहानी का विषय लिखें');
+return;
+}
+
+button.disabled=true;
+button.textContent='Generating...';
+
+result.textContent='🦁 Agnes AI आपकी कहानी लिख रहा है। कृपया प्रतीक्षा करें।';
+
+try{
+
+const response=await fetch('/.netlify/functions/generate-text',{
+method:'POST',
+headers:{
+'Content-Type':'application/json'
+},
+body:JSON.stringify({
+task:'Write a creative and engaging story in '+language+'. Include a suitable title and a satisfying ending.',
+prompt:prompt
+})
+});
+
+const data=await response.json();
+
+if(!response.ok){
+throw new Error(data.error||'AI Story generation failed');
+}
+
+if(!data.result){
+throw new Error('AI ने कोई कहानी नहीं दी');
+}
+
+result.textContent=data.result;
+
+}catch(error){
+
+result.textContent='❌ Error: '+error.message;
+
+}finally{
+
+button.disabled=false;
+button.textContent='Generate AI Story';
+
+}
+
+}
+
+// COPY STORY
+
+function copyStory(){
+
+const text=document.getElementById('aiResult').textContent;
+
+if(!text || text.includes('यहाँ दिखाई देगी')){
+alert('पहले कहानी Generate करें');
+return;
+}
+
+if(navigator.clipboard && window.isSecureContext){
+
+navigator.clipboard.writeText(text)
+.then(()=>alert('Story copied successfully!'))
+.catch(()=>alert('Copy नहीं हो पाया।'));
+
+}else{
+
+alert('इस ब्राउज़र में Copy की सुविधा उपलब्ध नहीं है।');
+
+}
+
+}
+
+// YOUTUBE UPLOAD PREPARATION
+
 function prepareUpload(){
+
 let f=document.getElementById('videoFile').files[0];
 let t=document.getElementById('title').value;
+
 if(!f||!t){
 alert('वीडियो और Title दोनों चुनें');
 return;
 }
+
 document.getElementById('uploadResult').textContent=
 'वीडियो: '+f.name+
 '\nTitle: '+t+
 '\nVisibility: '+document.getElementById('visibility').value+
 '\n\nयह केवल Upload की तैयारी है। वास्तविक YouTube Upload के लिए API कनेक्शन बाकी है।';
+
 }
 
+// CHANNEL CUSTOMIZER
+
 function saveChannel(){
+
 let n=document.getElementById('channelName').value;
 let d=document.getElementById('channelDesc').value;
+
 document.getElementById('channelResult').textContent=
 'Channel Name: '+n+
 '\nDescription: '+d+
 '\n\nयह प्रीव्यू है। YouTube पर सेव करने के लिए API कनेक्शन जरूरी है।';
+
 }
 
+// THUMBNAIL PREVIEW
+
 function previewThumb(){
+
 let f=document.getElementById('thumbFile').files[0];
 let t=document.getElementById('thumbText').value;
+
 document.getElementById('thumbResult').textContent=
 'Thumbnail Text: '+t+
 '\nImage: '+(f?f.name:'कोई Image नहीं चुनी गई');
+
 }
+
 </script>
+
 </body>
 </html>

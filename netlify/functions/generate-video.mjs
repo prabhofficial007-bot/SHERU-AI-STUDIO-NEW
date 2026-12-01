@@ -16,17 +16,58 @@ export default async (req) => {
       throw new Error("Hugging Face token missing");
     }
 
+    const client = new InferenceClient(token);
+    const contentType = req.headers.get("content-type") || "";
+
+    // IMAGE TO VIDEO
+    if (contentType.includes("multipart/form-data")) {
+      const form = await req.formData();
+
+      const image = form.get("image");
+      const prompt = String(form.get("prompt") || "").trim();
+
+      if (!image || typeof image.arrayBuffer !== "function") {
+        throw new Error("Please upload an image");
+      }
+
+      if (!image.type?.startsWith("image/")) {
+        throw new Error("Please upload a valid image");
+      }
+
+      if (image.size > 5 * 1024 * 1024) {
+        throw new Error("Image must be smaller than 5 MB");
+      }
+
+      if (!prompt) {
+        throw new Error("Motion prompt required");
+      }
+
+      const imageBlob = new Blob(
+        [await image.arrayBuffer()],
+        { type: image.type }
+      );
+
+      const video = await client.imageToVideo({
+        provider: "fal-ai",
+        model: "Wan-AI/Wan2.2-I2V-A14B",
+        image: imageBlob,
+        prompt
+      });
+
+      return new Response(video, {
+        headers: {
+          "Content-Type": "video/mp4"
+        }
+      });
+    }
+
+    // TEXT TO VIDEO (OLD FEATURE)
     const body = await req.json();
     const prompt = body.prompt?.trim();
 
     if (!prompt) {
-      return new Response(
-        JSON.stringify({ error: "Video prompt required" }),
-        { status: 400 }
-      );
+      throw new Error("Video prompt required");
     }
-
-    const client = new InferenceClient(token);
 
     const video = await client.textToVideo({
       provider: "fal-ai",

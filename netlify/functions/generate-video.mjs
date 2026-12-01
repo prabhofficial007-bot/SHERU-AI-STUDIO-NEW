@@ -31,7 +31,7 @@ export default async (req) => {
       }
 
       if (!image.type?.startsWith("image/")) {
-        throw new Error("Please upload a valid image");
+        throw new Error("Invalid image format");
       }
 
       if (image.size > 5 * 1024 * 1024) {
@@ -50,8 +50,10 @@ export default async (req) => {
       const video = await client.imageToVideo({
         provider: "fal-ai",
         model: "Wan-AI/Wan2.2-I2V-A14B",
-        image: imageBlob,
-        prompt
+        inputs: imageBlob,
+        parameters: {
+          prompt: prompt
+        }
       });
 
       return new Response(video, {
@@ -61,7 +63,7 @@ export default async (req) => {
       });
     }
 
-    // TEXT TO VIDEO (OLD FEATURE)
+    // OLD TEXT TO VIDEO
     const body = await req.json();
     const prompt = body.prompt?.trim();
 

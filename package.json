@@ -1,0 +1,9 @@
+
+{
+  "name": "sheru-ai-studio",
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "@huggingface/inference": "^4.7.0"
+  }
+}

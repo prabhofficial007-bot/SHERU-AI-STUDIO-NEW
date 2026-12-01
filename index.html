@@ -35,6 +35,7 @@ label{color:#ddd;font-size:14px}
 hr{margin:22px 0;border-color:#555}
 footer{text-align:center;color:#888;padding:25px;font-size:12px}
 #generatedImage{width:100%;max-width:600px;border-radius:12px;margin-top:15px;display:none}
+video{max-width:100%;border-radius:10px}
 @media(max-width:480px){
 .cards{grid-template-columns:1fr}
 .welcome h2{font-size:21px}
@@ -66,6 +67,12 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 </div>
 
 <div class="card">
+<h3>🎥 Image to Video</h3>
+<p>अपनी फोटो को वीडियो में बदलने की कोशिश करें।</p>
+<button onclick="show('imageVideo')">Open Image to Video</button>
+</div>
+
+<div class="card">
 <h3>🎨 AI Image Generator</h3>
 <p>अपने Prompt से AI तस्वीर बनाएँ।</p>
 <button onclick="show('imageMaker')">Open Image Generator</button>
@@ -93,6 +100,7 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 
 <div class="nav">
 <button class="active" onclick="show('video',this)">AI Video</button>
+<button onclick="show('imageVideo',this)">Image to Video</button>
 <button onclick="show('imageMaker',this)">AI Image</button>
 <button onclick="show('upload',this)">Upload</button>
 <button onclick="show('channel',this)">Channel</button>
@@ -152,6 +160,27 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 
 </section>
 
+<!-- IMAGE TO VIDEO PANEL -->
+<section id="imageVideo" class="panel">
+
+<h2>🎥 Sheru AI Image to Video</h2>
+
+<p>अपनी फोटो Upload करें और बताएं कि फोटो में क्या Motion होना चाहिए।</p>
+
+<label>अपनी फोटो चुनें (5 MB तक)</label>
+<input type="file" id="videoImage" accept="image/jpeg,image/png,image/webp">
+
+<img id="imageVideoPreview" alt="Selected image preview" style="display:none;width:100%;max-width:500px;border-radius:12px;margin:10px 0">
+
+<label>Motion Prompt</label>
+<textarea id="motionPrompt" rows="4" placeholder="Example: The lion slowly walks forward, its mane moves in the wind, cinematic camera movement..."></textarea>
+
+<button id="imageVideoBtn" onclick="generateImageVideo()">Generate Video from Image</button>
+
+<div id="imageVideoResult" class="result">🎬 आपकी वीडियो यहाँ दिखाई देगी।</div>
+
+</section>
+
 <!-- IMAGE GENERATOR -->
 <section id="imageMaker" class="panel">
 
@@ -160,7 +189,7 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 <p>अपना Image Prompt लिखें और AI तस्वीर बनाने की कोशिश करें।</p>
 
 <label>Image Prompt</label>
-<textarea id="imagePrompt" rows="5" placeholder="Example: A majestic golden lion in a beautiful Indian jungle, cinematic lighting, realistic...">Majestic golden lion Sheru sitting on a rocky ledge in a beautiful Indian jungle, cinematic lighting, realistic, 16:9</textarea>
+<textarea id="imagePrompt" rows="5">Majestic golden lion Sheru sitting on a rocky ledge in a beautiful Indian jungle, cinematic lighting, realistic, 16:9</textarea>
 
 <button id="imageBtn" onclick="generateImage()">Generate AI Image</button>
 
@@ -258,7 +287,7 @@ document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active')
 if(btn)btn.classList.add('active');
 }
 
-// VIDEO GENERATOR
+// TEXT TO VIDEO
 async function makeStory(){
 let s=document.getElementById('story').value.trim();
 let d=document.getElementById('duration').value;
@@ -308,6 +337,110 @@ result.textContent='❌ '+error.message;
 }finally{
 button.disabled=false;
 button.textContent='Create AI Video';
+}
+}
+
+// IMAGE TO VIDEO
+document.getElementById('videoImage').addEventListener('change',function(){
+const file=this.files[0];
+const preview=document.getElementById('imageVideoPreview');
+
+if(!file){
+preview.style.display='none';
+return;
+}
+
+if(!file.type.startsWith('image/')){
+alert('कृपया सही Image चुनें');
+this.value='';
+preview.style.display='none';
+return;
+}
+
+if(file.size>5*1024*1024){
+alert('Image 5 MB से छोटी होनी चाहिए');
+this.value='';
+preview.style.display='none';
+return;
+}
+
+preview.src=URL.createObjectURL(file);
+preview.style.display='block';
+});
+
+async function generateImageVideo(){
+
+const file=document.getElementById('videoImage').files[0];
+const prompt=document.getElementById('motionPrompt').value.trim();
+const result=document.getElementById('imageVideoResult');
+const button=document.getElementById('imageVideoBtn');
+
+if(!file){
+alert('पहले फोटो Upload करें');
+return;
+}
+
+if(!prompt){
+alert('Motion Prompt लिखें');
+return;
+}
+
+if(file.size>5*1024*1024){
+alert('Image 5 MB से छोटी होनी चाहिए');
+return;
+}
+
+const formData=new FormData();
+formData.append('image',file);
+formData.append('prompt',prompt);
+
+button.disabled=true;
+button.textContent='Generating Video...';
+result.textContent='⏳ AI आपकी फोटो से वीडियो बनाने की कोशिश कर रहा है। इसमें समय लग सकता है।';
+
+try{
+
+const response=await fetch('/.netlify/functions/generate-video',{
+method:'POST',
+body:formData
+});
+
+if(!response.ok){
+let error={};
+try{error=await response.json();}catch(e){}
+throw new Error(error.error||'Image to Video failed');
+}
+
+const blob=await response.blob();
+
+if(!blob.type.includes('video')){
+throw new Error('Server ने वीडियो नहीं भेजा।');
+}
+
+const url=URL.createObjectURL(blob);
+result.innerHTML='';
+
+const video=document.createElement('video');
+video.src=url;
+video.controls=true;
+video.playsInline=true;
+video.style.width='100%';
+result.appendChild(video);
+
+const link=document.createElement('a');
+link.href=url;
+link.download='sheru-image-to-video.mp4';
+link.textContent='⬇️ Download Video';
+link.style.display='block';
+link.style.marginTop='12px';
+link.style.color='#e8b849';
+result.appendChild(link);
+
+}catch(error){
+result.textContent='❌ '+error.message;
+}finally{
+button.disabled=false;
+button.textContent='Generate Video from Image';
 }
 }
 
@@ -396,7 +529,8 @@ button.textContent='Generate Video Scenes';
 function copyScenes(){
 const text=document.getElementById('sceneResult').textContent;
 if(!text||text.includes('दृश्य यहाँ दिखाई देंगे')){
-alert('पहले Scenes Generate करें');return;
+alert('पहले Scenes Generate करें');
+return;
 }
 copyText(text);
 }

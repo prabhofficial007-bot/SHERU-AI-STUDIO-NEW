@@ -34,21 +34,23 @@ export default async (req) => {
       inputs: prompt
     });
 
-    const bytes = Buffer.from(await video.arrayBuffer());
-
-    return new Response(bytes, {
+    return new Response(video, {
       headers: {
-        "Content-Type": "video/mp4",
-        "Content-Disposition": "attachment; filename=sheru-video.mp4"
+        "Content-Type": "video/mp4"
       }
     });
 
   } catch (error) {
     return new Response(
       JSON.stringify({
-        error: error.message || "Video generation failed"
+        error: String(error.message || "Video generation failed")
       }),
-      { status: 500 }
+      {
+        status: 500,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8"
+        }
+      }
     );
   }
 };

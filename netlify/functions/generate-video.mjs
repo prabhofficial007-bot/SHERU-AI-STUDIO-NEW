@@ -13,7 +13,7 @@ export default async (req) => {
     const token = Netlify.env.get("HUGGINGFACE_TOKEN");
 
     if (!token) {
-      throw new Error("Hugging Face token is missing");
+      throw new Error("Hugging Face token missing");
     }
 
     const body = await req.json();
@@ -21,14 +21,14 @@ export default async (req) => {
 
     if (!prompt) {
       return new Response(
-        JSON.stringify({ error: "Please enter a video prompt" }),
+        JSON.stringify({ error: "Video prompt required" }),
         { status: 400 }
       );
     }
 
-    const hf = new InferenceClient(token);
+    const client = new InferenceClient(token);
 
-    const video = await hf.textToVideo({
+    const video = await client.textToVideo({
       provider: "fal-ai",
       model: "Wan-AI/Wan2.2-TI2V-5B",
       inputs: prompt
@@ -39,13 +39,15 @@ export default async (req) => {
     return new Response(bytes, {
       headers: {
         "Content-Type": "video/mp4",
-        "Content-Disposition": "inline; filename=sheru-video.mp4"
+        "Content-Disposition": "attachment; filename=sheru-video.mp4"
       }
     });
 
   } catch (error) {
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({
+        error: error.message || "Video generation failed"
+      }),
       { status: 500 }
     );
   }

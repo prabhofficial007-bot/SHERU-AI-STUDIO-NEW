@@ -1,627 +1,316 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
 <title>Sheru AI Studio</title>
-
 <style>
+:root{--bg:#08090c;--panel:#121318;--panel2:#191a20;--gold:#f2b92f;--gold2:#ffdf78;--muted:#a7a8b1;--line:#3b2d12;--red:#ff4545}
 *{box-sizing:border-box}
-body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
-header{padding:20px;background:#151515;border-bottom:1px solid #bd922e}
-.logo{font-size:25px;font-weight:bold;color:#e8b849}
-.logo span{color:white}
-header p{color:#aaa;font-size:12px}
-main{padding:18px;max-width:850px;margin:auto}
-h2{color:#e8b849}
-.welcome{background:linear-gradient(135deg,#30220b,#111);padding:22px;border-radius:16px;margin-bottom:20px}
-.welcome h2{font-size:25px;margin:5px 0}
-.welcome p{color:#ccc}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:#171717;padding:18px;border:1px solid #353535;border-radius:13px}
-.card h3{color:#e8b849}
-.card p{font-size:13px;color:#aaa}
-button{background:#d6a638;color:#111;border:0;padding:12px 16px;border-radius:8px;font-weight:bold;cursor:pointer;margin:4px 2px}
-button:disabled{opacity:.6}
-.nav{display:flex;gap:8px;overflow:auto;padding:12px 0}
-.nav button{white-space:nowrap;background:#222;color:white}
-.nav button.active{background:#d6a638;color:#111}
-.panel{display:none;background:#171717;padding:18px;border-radius:13px;margin-top:12px}
-.panel.active{display:block}
-input,textarea,select{width:100%;padding:13px;margin:8px 0 15px;background:#252525;color:white;border:1px solid #555;border-radius:8px}
-label{color:#ddd;font-size:14px}
-.result{background:#252525;padding:14px;border-radius:9px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
-hr{margin:22px 0;border-color:#555}
-footer{text-align:center;color:#888;padding:25px;font-size:12px}
-#generatedImage{width:100%;max-width:600px;border-radius:12px;margin-top:15px;display:none}
-video{max-width:100%;border-radius:10px}
-@media(max-width:480px){
-.cards{grid-template-columns:1fr}
-.welcome h2{font-size:21px}
+body{margin:0;background:radial-gradient(circle at 70% 0%,#241707 0,transparent 32%),var(--bg);color:#fff;font-family:Inter,Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr)}
+.sidebar{background:#08090b;border-right:1px solid #6a4a12;padding:18px 14px;position:sticky;top:0;height:100vh;overflow:auto;z-index:5}
+.brand{text-align:center;padding:8px 4px 22px;border-bottom:1px solid #30230d;margin-bottom:18px}
+.brand-mark{width:86px;height:86px;border:2px solid #d99d22;border-radius:24px;margin:auto auto 8px;display:grid;place-items:center;background:radial-gradient(circle,#56380b,#111);box-shadow:0 0 24px #b8791d66;font-size:48px}
+.brand h1{font-size:23px;letter-spacing:1px;margin:0;color:var(--gold2);text-shadow:0 0 14px #f5b52c66}
+.brand small{color:#ddd;letter-spacing:3px}
+.nav-label{font-size:10px;color:#8f8061;letter-spacing:2px;padding:10px 12px 6px}
+.nav button{width:100%;display:flex;align-items:center;gap:12px;border:1px solid transparent;background:transparent;color:#ddd;padding:12px;border-radius:12px;text-align:left;margin:3px 0;font-size:14px}
+.nav button .ico{width:23px;text-align:center;font-size:18px}
+.nav button:hover,.nav button.active{background:linear-gradient(100deg,#f4bf39,#a66b0a);color:#111;font-weight:800;box-shadow:0 0 18px #d9972844}
+.plan{margin-top:22px;border:1px solid #785314;border-radius:15px;padding:13px;background:linear-gradient(145deg,#261a08,#101014)}
+.plan strong{color:var(--gold2);display:block;margin-bottom:5px}.plan p{font-size:12px;color:#bbb;margin:0}
+.main{min-width:0}
+.topbar{height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;border-bottom:1px solid #30230d;background:#0c0d10eF;position:sticky;top:0;z-index:4;backdrop-filter:blur(14px)}
+.top-left{display:flex;align-items:center;gap:12px;min-width:0}
+.menu-btn{display:none;background:#1d1b16;border:1px solid #644811;color:var(--gold2);border-radius:10px;padding:9px 12px}
+.search{width:min(440px,45vw);background:#17181d;border:1px solid #39332a;border-radius:30px;padding:11px 16px;color:#fff;outline:none}
+.top-actions{display:flex;align-items:center;gap:12px}.free-pill{border:1px solid #a7791e;color:var(--gold2);padding:9px 14px;border-radius:30px;font-size:12px}
+.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f9d36d,#9b5d09);color:#16110a;font-weight:900}
+.content{padding:22px;max-width:1600px;margin:auto}
+.hero{min-height:210px;border:1px solid #8c5b16;border-radius:20px;padding:26px;display:flex;align-items:center;justify-content:space-between;gap:20px;overflow:hidden;background:radial-gradient(circle at 15% 55%,#a65d13 0,transparent 28%),radial-gradient(circle at 90% 0%,#4b2b0a 0,transparent 40%),linear-gradient(110deg,#17100a,#101116 60%,#211606);box-shadow:0 0 28px #b7791b22}
+.hero-kicker{color:var(--gold);font-size:12px;letter-spacing:3px;font-weight:800}.hero h2{font-size:clamp(27px,4vw,48px);margin:9px 0 5px;line-height:1.05}.hero h2 span{color:var(--gold2)}.hero p{color:#c6c3bc;margin:8px 0 17px}.hero-lion{font-size:clamp(80px,13vw,150px);filter:drop-shadow(0 0 22px #f5a62388);padding:0 25px}
+.btn{border:0;border-radius:10px;padding:11px 16px;background:linear-gradient(120deg,#ffe27d,#d99a17);color:#161006;font-weight:800;box-shadow:0 4px 16px #e7a21e33}
+.btn.secondary{background:#25252b;color:#f5c75a;border:1px solid #5a451d;box-shadow:none}
+.btn.ghost{background:transparent;color:#f5c75a;border:1px solid #6b4b17;box-shadow:none}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:25px 2px 13px}.section-head h3{margin:0;font-size:19px}.section-head small{color:var(--muted)}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.mode{min-height:190px;border:1px solid #6c4a15;border-radius:17px;padding:18px;position:relative;overflow:hidden;background:linear-gradient(140deg,#20140d,#121319 70%);transition:.2s}
+.mode:hover{transform:translateY(-3px);box-shadow:0 0 24px #d79a2c33}
+.mode.youtube{background:radial-gradient(circle at 90% 20%,#701b18,transparent 42%),linear-gradient(140deg,#25100e,#121319)}
+.mode.cartoon{background:radial-gradient(circle at 90% 20%,#075a69,transparent 45%),linear-gradient(140deg,#101d27,#121319)}
+.mode.film{background:radial-gradient(circle at 90% 20%,#71410b,transparent 45%),linear-gradient(140deg,#21180e,#121319)}
+.mode .mode-ico{font-size:34px}.mode h4{font-size:20px;margin:12px 0 6px}.mode p{font-size:13px;color:#c2c0c0;max-width:260px;min-height:34px;margin:0 0 15px}.mode .mode-glow{position:absolute;right:13px;top:12px;font-size:66px;opacity:.18}
+.grid-lower{display:grid;grid-template-columns:1.2fr .8fr;gap:15px;margin-top:16px}
+.panel{background:linear-gradient(145deg,#17181e,#101115);border:1px solid #493716;border-radius:17px;padding:17px;min-width:0}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.tool{border:1px solid #493716;border-radius:12px;background:#101115;color:#f5d17a;padding:13px 8px;text-align:center;font-size:12px;min-height:76px}
+.tool b{display:block;font-size:23px;margin-bottom:5px}
+.project-list{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.project{background:#0c0d10;border:1px solid #39302a;border-radius:12px;padding:12px;min-width:0}
+.project .thumb{height:75px;border-radius:8px;background:linear-gradient(135deg,#34200c,#171b28);display:grid;place-items:center;font-size:30px;margin-bottom:8px}
+.project strong{font-size:12px;display:block;overflow-wrap:anywhere}.project small{color:#aaa}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.stat{background:#0d0e12;border:1px solid #3c321f;border-radius:12px;padding:13px}.stat strong{display:block;color:var(--gold2);font-size:22px}.stat small{color:#aaa}
+.page{display:none}.page.active{display:block}
+.card{background:#15161b;border:1px solid #40321b;border-radius:16px;padding:19px;margin:12px 0}
+.card h2{margin:0 0 14px;color:var(--gold2)}
+label{display:block;font-size:13px;color:#ddd;margin:12px 0 5px}
+input,textarea,select{width:100%;padding:12px 13px;background:#22232a;color:#fff;border:1px solid #4b4c53;border-radius:9px;outline:none}
+textarea{resize:vertical;min-height:95px}
+.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#0d0e12;border:1px solid #34343b;border-radius:10px;padding:13px;margin-top:12px;min-height:48px;color:#ddd}
+.result video,.result img{max-width:100%;border-radius:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.muted{color:#aaa;font-size:13px}.notice{border-left:3px solid var(--gold);padding:10px 13px;background:#241b0d;color:#ddd;border-radius:7px;font-size:13px}
+.mode-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.mode-tabs button{background:#24242a;border:1px solid #4b3a1c;color:#ddd;padding:9px 12px;border-radius:9px}.mode-tabs button.active{background:#e6ad2c;color:#17110a;font-weight:800}
+.footer{text-align:center;color:#777;font-size:12px;padding:25px}
+.overlay{display:none}
+@media(max-width:1000px){.app{grid-template-columns:215px 1fr}.modes{grid-template-columns:1fr 1fr}.grid-lower{grid-template-columns:1fr}}
+@media(max-width:700px){
+ .app{display:block}.sidebar{position:fixed;left:-270px;width:250px;transition:left .25s;box-shadow:15px 0 35px #0009}.sidebar.open{left:0}.overlay.show{display:block;position:fixed;inset:0;background:#0009;z-index:4}
+ .topbar{height:64px;padding:0 12px}.menu-btn{display:block}.search{width:min(42vw,230px);padding:10px 12px}.free-pill{font-size:10px;padding:8px}.avatar{display:none}
+ .content{padding:13px}.hero{padding:19px;min-height:180px}.hero-lion{font-size:70px;padding:0}.hero p{font-size:13px}.hero .btn{padding:10px 12px}
+ .modes{grid-template-columns:1fr}.mode{min-height:155px}.mode p{min-height:0}.grid-lower{grid-template-columns:1fr}.project-list{grid-template-columns:repeat(2,1fr)}.tools{grid-template-columns:repeat(3,1fr)}
+ .section-head{margin-top:20px}.section-head h3{font-size:17px}
 }
+@media(max-width:380px){.hero-lion{display:none}.tools{grid-template-columns:repeat(2,1fr)}.search{width:38vw}.free-pill{display:none}}
 </style>
 </head>
-
 <body>
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="brand-mark">🦁</div><h1>SHERU</h1><small>AI STUDIO</small></div>
+  <div class="nav">
+    <div class="nav-label">WORKSPACE</div>
+    <button class="active" data-page="dashboard" onclick="openPage('dashboard',this)"><span class="ico">⌂</span>Dashboard</button>
+    <button data-page="youtube" onclick="openPage('youtube',this)"><span class="ico">▶️</span>YouTube Creator</button>
+    <button data-page="video" onclick="openPage('video',this)"><span class="ico">🎞️</span>AI Video Maker</button>
+    <button data-page="imagevideo" onclick="openPage('imagevideo',this)"><span class="ico">🖼️</span>Image to Video</button>
+    <button data-page="cartoon" onclick="openPage('cartoon',this)"><span class="ico">🎨</span>Cartoon Creator</button>
+    <button data-page="film" onclick="openPage('film',this)"><span class="ico">🎬</span>Film Maker</button>
+    <div class="nav-label">CREATOR TOOLS</div>
+    <button data-page="story" onclick="openPage('story',this)"><span class="ico">📖</span>AI Story Generator</button>
+    <button data-page="image" onclick="openPage('image',this)"><span class="ico">🖼️</span>Image Generator</button>
+    <button data-page="thumbnail" onclick="openPage('thumbnail',this)"><span class="ico">🌄</span>Thumbnail Maker</button>
+    <button data-page="character" onclick="openPage('character',this)"><span class="ico">🧑</span>Character Studio</button>
+    <button data-page="projects" onclick="openPage('projects',this)"><span class="ico">📁</span>My Projects</button>
+    <button data-page="analytics" onclick="openPage('analytics',this)"><span class="ico">📊</span>Analytics</button>
+    <button data-page="growth" onclick="openPage('growth',this)"><span class="ico">🚀</span>Growth Expert</button>
+    <div class="nav-label">QUICK TOOLS</div>
+    <button data-page="voice" onclick="openPage('voice',this)"><span class="ico">🎙️</span>Voice Generator</button>
+    <button data-page="subtitles" onclick="openPage('subtitles',this)"><span class="ico">💬</span>Subtitle Maker</button>
+    <button data-page="editor" onclick="openPage('editor',this)"><span class="ico">✂️</span>Video Editor</button>
+    <button data-page="upload" onclick="openPage('upload',this)"><span class="ico">📤</span>YouTube Upload</button>
+  </div>
+  <div class="plan"><strong>♛ FREE CREATOR PLAN</strong><p>Free-first tools. Paid APIs only with your approval.</p></div>
+</aside>
 
-<header>
-<div class="logo">🦁 SHERU <span>AI STUDIO</span></div>
-<p>Your Personal AI Video & YouTube Studio</p>
+<div class="main">
+<header class="topbar">
+ <div class="top-left"><button class="menu-btn" onclick="toggleMenu()">☰</button><input class="search" id="searchBox" placeholder="⌕  Search tools & projects..." oninput="searchProjects(this.value)"></div>
+ <div class="top-actions"><span class="free-pill">◇ FREE EDITION</span><div class="avatar">S</div></div>
 </header>
+<main class="content">
 
-<main>
-
-<section class="welcome">
-<p>WELCOME TO YOUR CREATOR STUDIO</p>
-<h2>नमस्ते Creator! 👋</h2>
-<p>अपना AI वीडियो बनाएं और YouTube चैनल मैनेज करें।</p>
+<section class="page active" id="page-dashboard">
+ <div class="hero">
+  <div><div class="hero-kicker">WELCOME TO YOUR CREATOR UNIVERSE</div><h2>SHERU <span>AI STUDIO</span></h2><p>Create • Imagine • Produce — all in one place.</p><button class="btn" onclick="openPage('youtube')">Start Creating →</button></div>
+  <div class="hero-lion">🦁</div>
+ </div>
+ <div class="section-head"><div><h3>✦ Creator Modes</h3><small>Choose your creative path</small></div><small>3 MODES</small></div>
+ <div class="modes">
+  <article class="mode youtube"><div class="mode-glow">🎙️</div><div class="mode-ico">▶️</div><h4>YouTube Creator</h4><p>Shorts, long-video scripts, scenes, thumbnails and upload preparation.</p><button class="btn" onclick="openPage('youtube')">Start Creating →</button></article>
+  <article class="mode cartoon"><div class="mode-glow">🎨</div><div class="mode-ico">🖌️</div><h4>Cartoon Creator</h4><p>Cartoon stories, characters, scene plans and episode projects.</p><button class="btn" onclick="openPage('cartoon')">Start Creating →</button></article>
+  <article class="mode film"><div class="mode-glow">🎥</div><div class="mode-ico">🎬</div><h4>Film Maker</h4><p>Film concepts, screenplays, cinematic scenes and shot planning.</p><button class="btn" onclick="openPage('film')">Start Creating →</button></article>
+ </div>
+ <div class="grid-lower">
+  <section class="panel"><div class="section-head" style="margin-top:0"><h3>⚡ Quick Tools</h3><small>Open a tool</small></div><div class="tools">
+   <button class="tool" onclick="openPage('story')"><b>📖</b>Story Generator</button>
+   <button class="tool" onclick="openPage('image')"><b>🖼️</b>Image Generator</button>
+   <button class="tool" onclick="openPage('thumbnail')"><b>🌄</b>Thumbnail Maker</button>
+   <button class="tool" onclick="openPage('character')"><b>🧑</b>Character Studio</button>
+   <button class="tool" onclick="openPage('youtube')"><b>🎬</b>Scene Planner</button>
+   <button class="tool" onclick="openPage('upload')"><b>📤</b>Upload Prep</button>
+  </div></section>
+  <section class="panel"><div class="section-head" style="margin-top:0"><h3>◈ Quick Stats</h3></div><div class="stats">
+   <div class="stat"><strong id="statProjects">0</strong><small>Saved Projects</small></div><div class="stat"><strong id="statCharacters">0</strong><small>Characters</small></div><div class="stat"><strong id="statImages">0</strong><small>Images Created</small></div><div class="stat"><strong>Free</strong><small>Current Plan</small></div>
+  </div></section>
+ </div>
+ <section class="panel" style="margin-top:15px"><div class="section-head" style="margin-top:0"><h3>📁 Recent Projects</h3><button class="btn secondary" onclick="openPage('projects')">View All</button></div><div class="project-list" id="recentProjects"><div class="muted">अभी कोई Project सेव नहीं है। अपना पहला Project बनाएँ।</div></div></section>
 </section>
 
-<div class="cards">
-
-<div class="card">
-<h3>🎬 AI Video Maker</h3>
-<p>अपनी कहानी से वीडियो बनाने की कोशिश करें।</p>
-<button onclick="show('video')">Open Video Maker</button>
-</div>
-
-<div class="card">
-<h3>🎥 Image to Video</h3>
-<p>अपनी फोटो को वीडियो में बदलने की कोशिश करें।</p>
-<button onclick="show('imageVideo')">Open Image to Video</button>
-</div>
-
-<div class="card">
-<h3>🎨 AI Image Generator</h3>
-<p>अपने Prompt से AI तस्वीर बनाएँ।</p>
-<button onclick="show('imageMaker')">Open Image Generator</button>
-</div>
-
-<div class="card">
-<h3>📤 YouTube Upload</h3>
-<p>वीडियो अपलोड की जानकारी तैयार करें।</p>
-<button onclick="show('upload')">Open Upload</button>
-</div>
-
-<div class="card">
-<h3>🎨 Channel Customizer</h3>
-<p>अपने चैनल की जानकारी तैयार करें।</p>
-<button onclick="show('channel')">Customize Channel</button>
-</div>
-
-<div class="card">
-<h3>🖼️ Thumbnail Maker</h3>
-<p>अपने वीडियो का थंबनेल प्रीव्यू देखें।</p>
-<button onclick="show('thumb')">Open Thumbnail</button>
-</div>
-
-</div>
-
-<div class="nav">
-<button class="active" onclick="show('video',this)">AI Video</button>
-<button onclick="show('imageVideo',this)">Image to Video</button>
-<button onclick="show('imageMaker',this)">AI Image</button>
-<button onclick="show('upload',this)">Upload</button>
-<button onclick="show('channel',this)">Channel</button>
-<button onclick="show('thumb',this)">Thumbnail</button>
-</div>
-
-<!-- VIDEO PANEL -->
-<section id="video" class="panel active">
-
-<h2>🎬 AI Video Maker</h2>
-
-<label>अपनी वीडियो कहानी लिखें</label>
-<textarea id="story" rows="4" placeholder="अपनी कहानी लिखें..."></textarea>
-
-<label>वीडियो की अवधि</label>
-<select id="duration">
-<option>30 Seconds</option>
-<option>60 Seconds</option>
-<option>2 Minutes</option>
-<option>5 Minutes</option>
-</select>
-
-<button id="createBtn" onclick="makeStory()">Create AI Video</button>
-
-<div id="script" class="result">आपकी वीडियो यहाँ दिखाई देगी।</div>
-
-<hr>
-
-<h2>🤖 Sheru AI Story Generator</h2>
-
-<label>अपनी कहानी का विषय लिखें</label>
-<textarea id="aiPrompt" rows="4" placeholder="एक शेर की रोमांचक कहानी लिखो..."></textarea>
-
-<label>कहानी की भाषा</label>
-<select id="aiLanguage">
-<option>Hindi</option>
-<option>English</option>
-<option>Punjabi</option>
-</select>
-
-<button id="aiBtn" onclick="generateAIStory()">Generate AI Story</button>
-<button onclick="copyStory()">Copy Story</button>
-
-<div id="aiResult" class="result">🦁 आपकी AI कहानी यहाँ दिखाई देगी।</div>
-
-<hr>
-
-<h2>🎥 Story to Video Scenes</h2>
-
-<label>अपनी पूरी कहानी यहाँ डालें</label>
-<textarea id="sceneStory" rows="7" placeholder="अपनी पूरी कहानी यहाँ Paste करें..."></textarea>
-
-<button id="sceneBtn" onclick="generateScenes()">Generate Video Scenes</button>
-<button onclick="copyScenes()">Copy Scenes</button>
-
-<div id="sceneResult" class="result">🎬 आपके वीडियो के दृश्य यहाँ दिखाई देंगे।</div>
-
+<section class="page" id="page-youtube">
+ <div class="section-head"><div><h3>▶️ YouTube Creator</h3><small>Shorts और Long Video की तैयारी</small></div></div>
+ <div class="card"><h2>🎬 Video Script & Scene Planner</h2>
+  <label>Video Topic / Story Idea</label><textarea id="ytPrompt" placeholder="जैसे: एक छोटे गाँव के लड़के की प्रेरणादायक कहानी..."></textarea>
+  <div class="row"><div><label>Video Type</label><select id="ytType"><option>YouTube Short (30–60 seconds)</option><option>Long Video (5–10 minutes)</option><option>Long Video (10–30 minutes)</option><option>Long Video (30–60 minutes)</option></select></div><div><label>Language</label><select id="ytLang"><option>Hindi</option><option>English</option><option>Punjabi</option></select></div></div>
+  <button class="btn" onclick="generateText('ytPrompt','ytResult','YouTube के लिए engaging script लिखो। Video type: '+document.getElementById('ytType').value+'. Language: '+document.getElementById('ytLang').value+'. शुरुआत में strong hook, फिर connected scenes और अंत में CTA दो।')">Generate Script</button>
+  <button class="btn secondary" onclick="saveResult('YouTube Script','ytResult')">Save Project</button><div class="result" id="ytResult">तुम्हारी YouTube Script यहाँ आएगी।</div>
+ </div>
+ <div class="card"><h2>🎞️ Story to Video Scenes</h2><label>अपनी पूरी कहानी Paste करें</label><textarea id="sceneStory" placeholder="पूरी कहानी यहाँ डालें..."></textarea><button class="btn" id="sceneBtn" onclick="generateScenes()">Generate Scenes</button><button class="btn secondary" onclick="saveResult('Video Scenes','sceneResult')">Save Scenes</button><div class="result" id="sceneResult">वीडियो के Scenes यहाँ आएँगे।</div></div>
 </section>
 
-<!-- IMAGE TO VIDEO PANEL -->
-<section id="imageVideo" class="panel">
-
-<h2>🎥 Sheru AI Image to Video</h2>
-
-<p>अपनी फोटो Upload करें और बताएं कि फोटो में क्या Motion होना चाहिए।</p>
-
-<label>अपनी फोटो चुनें (5 MB तक)</label>
-<input type="file" id="videoImage" accept="image/jpeg,image/png,image/webp">
-
-<img id="imageVideoPreview" alt="Selected image preview" style="display:none;width:100%;max-width:500px;border-radius:12px;margin:10px 0">
-
-<label>Motion Prompt</label>
-<textarea id="motionPrompt" rows="4" placeholder="Example: The lion slowly walks forward, its mane moves in the wind, cinematic camera movement..."></textarea>
-
-<button id="imageVideoBtn" onclick="generateImageVideo()">Generate Video from Image</button>
-
-<div id="imageVideoResult" class="result">🎬 आपकी वीडियो यहाँ दिखाई देगी।</div>
-
+<section class="page" id="page-video">
+ <div class="section-head"><div><h3>🎞️ AI Video Maker</h3><small>Existing Netlify video function connection</small></div></div>
+ <div class="card"><div class="notice">यह सुविधा तभी काम करेगी जब /.netlify/functions/generate-video सही से configured हो और चुना गया AI provider उपलब्ध हो सकता हो।</div><label>अपनी Video Story / Prompt</label><textarea id="videoPrompt" placeholder="वीडियो में क्या दिखना चाहिए?..."></textarea><label>Video Duration</label><select id="videoDuration"><option>30 Seconds</option><option>60 Seconds</option><option>2 Minutes</option><option>5 Minutes</option></select><button class="btn" id="videoCreateBtn" onclick="makeVideo()">Create AI Video</button><div class="result" id="videoResult">तुम्हारी generated video यहाँ दिखाई देगी।</div></div>
+</section>
+<section class="page" id="page-imagevideo">
+ <div class="section-head"><div><h3>🖼️ Image to Video</h3><small>Photo से motion video बनाने की कोशिश</small></div></div>
+ <div class="card"><label>Image Upload (5 MB तक)</label><input type="file" id="motionImage" accept="image/jpeg,image/png,image/webp"><label>Motion Prompt</label><textarea id="motionPrompt" placeholder="जैसे: character धीरे-धीरे आगे चले, हवा में बाल हिलें..."></textarea><button class="btn" id="motionBtn" onclick="makeImageVideo()">Generate Video from Image</button><div class="result" id="motionResult">तुम्हारा वीडियो यहाँ दिखाई देगा।</div></div>
 </section>
 
-<!-- IMAGE GENERATOR -->
-<section id="imageMaker" class="panel">
-
-<h2>🎨 Sheru AI Image Generator</h2>
-
-<p>अपना Image Prompt लिखें और AI तस्वीर बनाने की कोशिश करें।</p>
-
-<label>Image Prompt</label>
-<textarea id="imagePrompt" rows="5">Majestic golden lion Sheru sitting on a rocky ledge in a beautiful Indian jungle, cinematic lighting, realistic, 16:9</textarea>
-
-<button id="imageBtn" onclick="generateImage()">Generate AI Image</button>
-
-<p id="imageStatus" class="result">🦁 आपकी AI तस्वीर यहाँ दिखाई देगी।</p>
-
-<img id="generatedImage" alt="Generated AI Image">
-
-<br>
-
-<a id="downloadImage" style="display:none;color:#e8b849;margin-top:15px" target="_blank" rel="noopener">
-Open / Save Image
-</a>
-
+<section class="page" id="page-cartoon">
+ <div class="section-head"><div><h3>🎨 Cartoon Creator</h3><small>अपनी Cartoon Stories और Episodes प्लान करो</small></div></div>
+ <div class="notice">यह Free-first Cartoon Workspace है। अभी Story, Character और Scene Planning उपलब्ध है; असली Cartoon Animation के लिए compatible video model/API की जरूरत होगी।</div>
+ <div class="card"><h2>🖍️ Cartoon Story Maker</h2><label>Cartoon Story Idea</label><textarea id="cartoonPrompt" placeholder="एक मजेदार 3D cartoon कहानी..."></textarea><div class="row"><div><label>Style</label><select id="cartoonStyle"><option>3D Cartoon</option><option>2D Cartoon</option><option>Kids Animation</option><option>Comedy Cartoon</option></select></div><div><label>Language</label><select id="cartoonLang"><option>Hindi</option><option>English</option><option>Punjabi</option></select></div></div><button class="btn" onclick="generateText('cartoonPrompt','cartoonResult','एक original '+document.getElementById('cartoonStyle').value+' कहानी लिखो। भाषा '+document.getElementById('cartoonLang').value+' हो। Characters, dialogues, connected scenes और happy ending शामिल करो।')">Generate Cartoon Story</button><button class="btn secondary" onclick="saveResult('Cartoon Story','cartoonResult')">Save Project</button><div class="result" id="cartoonResult">तुम्हारी Cartoon Story यहाँ आएगी।</div></div>
+ <div class="card"><h2>🎬 Cartoon Episode Planner</h2><label>Episode में क्या होना चाहिए?</label><textarea id="cartoonEpisode" placeholder="Episode 1 में..."></textarea><button class="btn" onclick="generateText('cartoonEpisode','cartoonEpisodeResult','इस Cartoon Series का एक complete episode plan बनाओ: episode title, opening, scenes, character dialogues, ending और next episode hook।')">Plan Episode</button><button class="btn secondary" onclick="saveResult('Cartoon Episode','cartoonEpisodeResult')">Save Episode</button><div class="result" id="cartoonEpisodeResult">Episode Plan यहाँ आएगा।</div></div>
 </section>
 
-<!-- UPLOAD PANEL -->
-<section id="upload" class="panel">
-
-<h2>📤 YouTube Video Upload</h2>
-
-<label>वीडियो चुनें</label>
-<input type="file" id="videoFile" accept="video/*">
-
-<label>वीडियो का Title</label>
-<input id="title" placeholder="वीडियो का टाइटल">
-
-<label>Description</label>
-<textarea id="description" rows="3"></textarea>
-
-<label>Visibility</label>
-<select id="visibility">
-<option>Public</option>
-<option>Private</option>
-<option>Unlisted</option>
-</select>
-
-<button onclick="prepareUpload()">Prepare Upload</button>
-
-<div id="uploadResult" class="result">Upload की जानकारी यहाँ दिखाई देगी।</div>
-
+<section class="page" id="page-film">
+ <div class="section-head"><div><h3>🎥 Film Maker</h3><small>Film concepts, screenplay और cinematic scene planning</small></div></div>
+ <div class="card"><h2>🎞️ Film Story & Screenplay</h2><label>Film का Idea</label><textarea id="filmPrompt" placeholder="एक suspense thriller film का idea..."></textarea><div class="row"><div><label>Genre</label><select id="filmGenre"><option>Action</option><option>Drama</option><option>Comedy</option><option>Thriller</option><option>Adventure</option><option>Family</option></select></div><div><label>Language</label><select id="filmLang"><option>Hindi</option><option>English</option><option>Punjabi</option></select></div></div><button class="btn" onclick="generateText('filmPrompt','filmResult','एक original '+document.getElementById('filmGenre').value+' film की screenplay बनाओ। भाषा '+document.getElementById('filmLang').value+' हो। Logline, characters, acts, dialogues और cinematic ending दो।')">Generate Film Screenplay</button><button class="btn secondary" onclick="saveResult('Film Screenplay','filmResult')">Save Project</button><div class="result" id="filmResult">तुम्हारी Film Screenplay यहाँ आएगी।</div></div>
+ <div class="card"><h2>🎥 Cinematic Shot Planner</h2><label>Scene का विवरण</label><textarea id="shotPrompt" placeholder="Hero बारिश में खाली सड़क पर चल रहा है..."></textarea><button class="btn" onclick="generateText('shotPrompt','shotResult','इस scene के लिए cinematic shot list बनाओ: shot number, camera angle, camera movement, lighting, action, sound और transition।')">Create Shot List</button><button class="btn secondary" onclick="saveResult('Cinematic Shot List','shotResult')">Save Shot List</button><div class="result" id="shotResult">Shot list यहाँ आएगी।</div></div>
 </section>
 
-<!-- CHANNEL PANEL -->
-<section id="channel" class="panel">
-
-<h2>🎨 Channel Customizer</h2>
-
-<label>Channel Name</label>
-<input id="channelName" placeholder="Sheru Official">
-
-<label>Channel Description</label>
-<textarea id="channelDesc" rows="4"></textarea>
-
-<label>Channel Logo</label>
-<input type="file" accept="image/*" id="logoFile">
-
-<label>Channel Banner</label>
-<input type="file" accept="image/*" id="bannerFile">
-
-<button onclick="saveChannel()">Save Channel Details</button>
-
-<div id="channelResult" class="result">आपकी चैनल जानकारी यहाँ दिखाई देगी।</div>
-
+<section class="page" id="page-story">
+ <div class="section-head"><div><h3>📖 AI Story Generator</h3><small>अपनी कहानी को बेहतर और connected बनाओ</small></div></div>
+ <div class="card"><label>कहानी का विषय</label><textarea id="storyPrompt" placeholder="एक शेर और एक बच्चे की दोस्ती..."></textarea><div class="row"><div><label>Language</label><select id="storyLang"><option>Hindi</option><option>English</option><option>Punjabi</option></select></div><div><label>Story Length</label><select id="storyLength"><option>Short</option><option>Medium</option><option>Long</option></select></div></div><button class="btn" id="storyBtn" onclick="generateText('storyPrompt','storyResult','एक original, engaging और logically connected '+document.getElementById('storyLength').value+' कहानी लिखो। भाषा '+document.getElementById('storyLang').value+' हो। शुरुआत, घटनाएँ, dialogues और satisfying ending दो।')">Generate AI Story</button><button class="btn secondary" onclick="copyResult('storyResult')">Copy Story</button><button class="btn secondary" onclick="saveResult('AI Story','storyResult')">Save Project</button><div class="result" id="storyResult">🦁 तुम्हारी कहानी यहाँ दिखाई देगी।</div></div>
 </section>
 
-<!-- THUMBNAIL PANEL -->
-<section id="thumb" class="panel">
-
-<h2>🖼️ Thumbnail Maker</h2>
-
-<label>Thumbnail Text</label>
-<input id="thumbText" placeholder="मेरी नई कहानी">
-
-<label>Image चुनें</label>
-<input type="file" id="thumbFile" accept="image/*">
-
-<button onclick="previewThumb()">Preview Thumbnail</button>
-
-<div id="thumbResult" class="result">Thumbnail का प्रीव्यू यहाँ आएगा।</div>
-
+<section class="page" id="page-image">
+ <div class="section-head"><div><h3>🖼️ AI Image Generator</h3><small>Image prompt से तस्वीर बनाने की कोशिश करें</small></div></div>
+ <div class="card"><label>Image Prompt</label><textarea id="imagePrompt">A majestic golden lion in a cinematic Indian jungle, dramatic lighting, highly detailed, 16:9</textarea><button class="btn" id="imageBtn" onclick="generateImage()">Generate Image</button><div class="result" id="imageStatus">तुम्हारी तस्वीर यहाँ आएगी।</div><img id="generatedImage" alt="Generated image" style="display:none;max-width:100%;border-radius:12px;margin-top:12px"><br><a id="downloadImage" style="display:none;color:#f5c75a" target="_blank" rel="noopener">Open / Save Image</a></div>
 </section>
 
-</main>
+<section class="page" id="page-thumbnail">
+ <div class="section-head"><div><h3>🌄 Thumbnail Maker</h3><small>Browser में simple thumbnail preview बनाओ</small></div></div>
+ <div class="card"><label>Thumbnail Text</label><input id="thumbText" placeholder="मेरी नई वीडियो"><label>Background Image (optional)</label><input id="thumbFile" type="file" accept="image/*"><button class="btn" onclick="makeThumbnail()">Create Thumbnail Preview</button><div class="result" id="thumbResult">Thumbnail preview यहाँ आएगा।</div><canvas id="thumbCanvas" width="1280" height="720" style="display:none;width:100%;margin-top:12px;border-radius:12px"></canvas><button class="btn secondary" id="thumbDownload" style="display:none" onclick="downloadThumbnail()">Download Thumbnail</button></div>
+</section>
 
-<footer>
-© 2026 SHERU AI STUDIO | Made for Creators 🦁
-</footer>
+<section class="page" id="page-character">
+ <div class="section-head"><div><h3>🧑 Character Studio</h3><small>अपने Cartoon और Film Characters की Profiles सेव करो</small></div></div>
+ <div class="card"><div class="notice">यह Character Profile और continuity notes सेव करता है। AI में चेहरा एक जैसा रखने के लिए बाद में reference-image workflow जोड़ना होगा।</div><label>Character Name</label><input id="charName" placeholder="Hero का नाम"><div class="row"><div><label>Role</label><select id="charRole"><option>Hero</option><option>Villain</option><option>Friend</option><option>Supporting Character</option></select></div><div><label>Visual Style</label><select id="charStyle"><option>3D Cartoon</option><option>2D Cartoon</option><option>Realistic Film</option></select></div></div><label>Appearance, कपड़े और Personality</label><textarea id="charDetails" placeholder="चेहरा, बाल, कपड़े, रंग, स्वभाव और आवाज़ का विवरण..."></textarea><button class="btn" onclick="saveCharacter()">Save Character Profile</button><div class="result" id="charResult">Character profile यहाँ दिखेगी।</div><div id="characterList" class="project-list" style="margin-top:12px"></div></div>
+</section>
+
+<section class="page" id="page-projects">
+ <div class="section-head"><div><h3>📁 My Projects</h3><small>इस Browser में सेव किए गए Projects</small></div><button class="btn secondary" onclick="clearProjects()">Clear All</button></div>
+ <div class="card"><div id="allProjects" class="project-list"><div class="muted">अभी कोई Project सेव नहीं है।</div></div></div>
+</section>
+
+<section class="page" id="page-analytics">
+ <div class="section-head"><div><h3>📊 Creator Analytics</h3><small>यहाँ आपके इस ब्राउज़र में सेव किए गए काम के आँकड़े दिखते हैं।</small></div></div>
+ <div class="stats"><div class="stat"><strong id="analyticsProjects">0</strong><small>Saved Projects</small></div><div class="stat"><strong id="analyticsCharacters">0</strong><small>Saved Characters</small></div><div class="stat"><strong id="analyticsImages">0</strong><small>Images Created (इस session में)</small></div><div class="stat"><strong>Local</strong><small>Data Source</small></div></div>
+ <div class="card"><div class="notice">YouTube views, subscribers या channel growth का live data अभी connected नहीं है। यहाँ कोई नकली आँकड़ा नहीं दिखाया जाएगा।</div></div>
+</section>
+<section class="page" id="page-growth">
+ <div class="section-head"><div><h3>🚀 Growth Expert</h3><small>अपने वीडियो आइडिया के लिए title, hook और content plan बनाओ।</small></div></div>
+ <div class="card"><label>Video Topic / Niche</label><textarea id="growthPrompt" placeholder="जैसे: Hindi motivational story shorts..."></textarea><div class="row"><div><label>Platform</label><select id="growthPlatform"><option>YouTube Shorts</option><option>YouTube Long Video</option><option>Instagram Reels</option></select></div><div><label>Language</label><select id="growthLang"><option>Hindi</option><option>English</option><option>Punjabi</option></select></div></div><button class="btn" onclick="generateText('growthPrompt','growthResult','इस topic के लिए '+document.getElementById('growthPlatform').value+' growth plan बनाओ। भाषा '+document.getElementById('growthLang').value+' हो। 5 title ideas, 3 hooks, audience, keywords और practical posting tips दो। कोई guaranteed views का दावा मत करना।')">Create Growth Plan</button><button class="btn secondary" onclick="saveResult('Growth Plan','growthResult')">Save Plan</button><div class="result" id="growthResult">तुम्हारा growth plan यहाँ आएगा।</div></div>
+</section>
+<section class="page" id="page-voice">
+ <div class="section-head"><div><h3>🎙️ Voice Generator</h3><small>डिवाइस के उपलब्ध browser voices से टेक्स्ट सुनें।</small></div></div>
+ <div class="card"><label>Text</label><textarea id="voiceText" placeholder="अपना narration text यहाँ लिखें..."></textarea><div class="row"><div><label>Voice</label><select id="voiceChoice"></select></div><div><label>Speed</label><select id="voiceRate"><option value="0.85">Slow</option><option value="1" selected>Normal</option><option value="1.15">Fast</option></select></div></div><button class="btn" onclick="speakText()">▶ Play Voice</button><button class="btn secondary" onclick="stopVoice()">Stop</button><div class="notice" style="margin-top:12px">यह browser text-to-speech preview है; MP3 download या professional voice cloning शामिल नहीं है।</div></div>
+</section>
+<section class="page" id="page-subtitles">
+ <div class="section-head"><div><h3>💬 Subtitle Maker</h3><small>Transcript को subtitle lines में व्यवस्थित करें।</small></div></div>
+ <div class="card"><label>Video Transcript</label><textarea id="subtitleText" placeholder="अपना transcript यहाँ paste करें..."></textarea><button class="btn" onclick="generateText('subtitleText','subtitleResult','इस transcript को छोटे, पढ़ने योग्य subtitle segments में बाँटो। मूल भाषा और अर्थ बनाए रखो। हर segment अलग line में दो।')">Format Subtitles</button><button class="btn secondary" onclick="copyResult('subtitleResult')">Copy Subtitles</button><div class="result" id="subtitleResult">Formatted subtitles यहाँ आएँगे।</div><div class="notice">यह text formatting है; अभी automatic speech recognition या timed SRT export उपलब्ध नहीं है।</div></div>
+</section>
+<section class="page" id="page-editor">
+ <div class="section-head"><div><h3>✂️ Video Editor Preview</h3><small>अपने डिवाइस की video को browser में preview करें।</small></div></div>
+ <div class="card"><label>Choose Video</label><input id="editVideoFile" type="file" accept="video/*"><video id="editVideoPreview" controls playsinline style="display:none;width:100%;max-height:420px;margin-top:14px;border-radius:12px;background:#000"></video><div class="notice" style="margin-top:12px">यह अभी local preview player है, full timeline editing, transitions या rendered export नहीं।</div></div>
+</section>
+
+<section class="page" id="page-upload">
+ <div class="section-head"><div><h3>📤 YouTube Upload Preparation</h3><small>पहले details तैयार करो, फिर YouTube पर manually upload करो</small></div></div>
+ <div class="card"><div class="notice">यह अभी upload preparation है, वास्तविक YouTube publishing नहीं। Google OAuth/API integration बाद में जोड़ा जाएगा; कोई video अपने आप publish नहीं होगा।</div><label>Video File</label><input type="file" id="videoFile" accept="video/*"><label>Video Title</label><input id="uploadTitle" placeholder="वीडियो का Title"><label>Description</label><textarea id="uploadDesc" placeholder="वीडियो की जानकारी..."></textarea><div class="row"><div><label>Visibility</label><select id="visibility"><option>Private</option><option>Unlisted</option><option>Public</option></select></div><div><label>Tags</label><input id="uploadTags" placeholder="story, shorts, cartoon"></div></div><button class="btn" onclick="prepareUpload()">Prepare Upload</button><div class="result" id="uploadResult">Upload details यहाँ दिखेंगी।</div></div>
+</section>
+
+<div class="footer">© 2026 SHERU AI STUDIO · Create • Imagine • Produce</div>
+</main></div></div>
 
 <script>
-
-function show(id,btn){
-document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
-document.getElementById(id).classList.add('active');
-document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
-if(btn)btn.classList.add('active');
+const $=id=>document.getElementById(id);
+function toggleMenu(){$('sidebar').classList.toggle('open');$('overlay').classList.toggle('show')}
+function openPage(name,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ const page=$('page-'+name);if(page)page.classList.add('active');
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+ if(innerWidth<=700){$('sidebar').classList.remove('open');$('overlay').classList.remove('show')}
+ window.scrollTo({top:0,behavior:'smooth'});
 }
-
-// TEXT TO VIDEO
-async function makeStory(){
-let s=document.getElementById('story').value.trim();
-let d=document.getElementById('duration').value;
-let result=document.getElementById('script');
-let button=document.getElementById('createBtn');
-
-if(!s){alert('पहले कहानी लिखें');return;}
-
-button.disabled=true;
-button.textContent='Creating...';
-result.textContent='🦁 वीडियो बनाने की कोशिश हो रही है।';
-
-try{
-const response=await fetch('/.netlify/functions/generate-video',{
-method:'POST',
-headers:{'Content-Type':'application/json'},
-body:JSON.stringify({prompt:s+'. Create a cinematic video of approximately '+d})
-});
-
-if(!response.ok){
-let error={};
-try{error=await response.json();}catch(e){}
-throw new Error(error.error||'Video generation failed');
+function getProjects(){try{return JSON.parse(localStorage.getItem('sheruProjects')||'[]')}catch(e){return []}}
+function setProjects(p){localStorage.setItem('sheruProjects',JSON.stringify(p));renderProjects()}
+function saveResult(title,id){const content=$(id).innerText.trim();if(!content||content.includes('यहाँ')||content.includes('आएगी')){alert('पहले content तैयार करें।');return}const p=getProjects();p.unshift({title,content,date:new Date().toLocaleString('hi-IN')});setProjects(p);alert('Project इस Browser में सेव हो गया।')}
+function renderProjects(){
+ const p=getProjects(),chars=JSON.parse(localStorage.getItem('sheruCharacters')||'[]');
+ $('statProjects').textContent=p.length;$('statCharacters').textContent=chars.length; if($('analyticsProjects'))$('analyticsProjects').textContent=p.length;if($('analyticsCharacters'))$('analyticsCharacters').textContent=chars.length;if($('analyticsImages'))$('analyticsImages').textContent=Number(sessionStorage.getItem('sheruImages')||0);
+ const card=x=>`<article class="project"><div class="thumb">🎬</div><strong>${escapeHTML(x.title)}</strong><small>${escapeHTML(x.date||'Saved')}</small><p><button class="btn secondary" onclick="viewProject(${p.indexOf(x)})">Open</button></p></article>`;
+ $('recentProjects').innerHTML=p.length?p.slice(0,3).map(card).join(''):'<div class="muted">अभी कोई Project सेव नहीं है।</div>';
+ $('allProjects').innerHTML=p.length?p.map(card).join(''):'<div class="muted">अभी कोई Project सेव नहीं है।</div>';
+ renderCharacters();
 }
-
-const blob=await response.blob();
-const url=URL.createObjectURL(blob);
-result.innerHTML='';
-
-const video=document.createElement('video');
-video.src=url;
-video.controls=true;
-video.playsInline=true;
-video.style.width='100%';
-result.appendChild(video);
-
-const link=document.createElement('a');
-link.href=url;
-link.download='sheru-ai-video.mp4';
-link.textContent='⬇️ Download Video';
-link.style.display='block';
-link.style.marginTop='12px';
-result.appendChild(link);
-
-}catch(error){
-result.textContent='❌ '+error.message;
-}finally{
-button.disabled=false;
-button.textContent='Create AI Video';
+function viewProject(i){const p=getProjects()[i];if(p)alert(p.title+'\\n\\n'+p.content)}
+function clearProjects(){if(confirm('सभी सेव Projects हटाने हैं?')){localStorage.removeItem('sheruProjects');renderProjects()}}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function searchProjects(q){if(!q)return;const found=getProjects().filter(p=>p.title.toLowerCase().includes(q.toLowerCase())||p.content.toLowerCase().includes(q.toLowerCase()));if(found.length){openPage('projects');$('allProjects').innerHTML=found.map((x)=>`<article class="project"><div class="thumb">📁</div><strong>${escapeHTML(x.title)}</strong><small>${escapeHTML(x.date||'')}</small></article>`).join('')}}
+async function generateText(inputId,resultId,task){
+ const prompt=$(inputId).value.trim(),out=$(resultId);if(!prompt){alert('पहले अपना विषय लिखें।');return}
+ out.textContent='⏳ AI content तैयार कर रहा है...';
+ try{const r=await fetch('/.netlify/functions/generate-text',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task,prompt})});let d={};try{d=await r.json()}catch(e){}if(!r.ok)throw Error(d.error||'AI request failed');if(!d.result)throw Error('AI ने कोई content नहीं दिया');out.textContent=d.result}
+ catch(e){out.textContent='❌ '+e.message+'\\n\\nअगर यह API अभी configured नहीं है, तो यह सुविधा backend setup के बाद चलेगी।'}
 }
-}
-
-// IMAGE TO VIDEO
-document.getElementById('videoImage').addEventListener('change',function(){
-const file=this.files[0];
-const preview=document.getElementById('imageVideoPreview');
-
-if(!file){
-preview.style.display='none';
-return;
-}
-
-if(!file.type.startsWith('image/')){
-alert('कृपया सही Image चुनें');
-this.value='';
-preview.style.display='none';
-return;
-}
-
-if(file.size>5*1024*1024){
-alert('Image 5 MB से छोटी होनी चाहिए');
-this.value='';
-preview.style.display='none';
-return;
-}
-
-preview.src=URL.createObjectURL(file);
-preview.style.display='block';
-});
-
-async function generateImageVideo(){
-
-const file=document.getElementById('videoImage').files[0];
-const prompt=document.getElementById('motionPrompt').value.trim();
-const result=document.getElementById('imageVideoResult');
-const button=document.getElementById('imageVideoBtn');
-
-if(!file){
-alert('पहले फोटो Upload करें');
-return;
-}
-
-if(!prompt){
-alert('Motion Prompt लिखें');
-return;
-}
-
-if(file.size>5*1024*1024){
-alert('Image 5 MB से छोटी होनी चाहिए');
-return;
-}
-
-const formData=new FormData();
-formData.append('image',file);
-formData.append('prompt',prompt);
-
-button.disabled=true;
-button.textContent='Generating Video...';
-result.textContent='⏳ AI आपकी फोटो से वीडियो बनाने की कोशिश कर रहा है। इसमें समय लग सकता है।';
-
-try{
-
-const response=await fetch('/.netlify/functions/generate-video',{
-method:'POST',
-body:formData
-});
-
-if(!response.ok){
-let error={};
-try{error=await response.json();}catch(e){}
-throw new Error(error.error||'Image to Video failed');
-}
-
-const blob=await response.blob();
-
-if(!blob.type.includes('video')){
-throw new Error('Server ने वीडियो नहीं भेजा।');
-}
-
-const url=URL.createObjectURL(blob);
-result.innerHTML='';
-
-const video=document.createElement('video');
-video.src=url;
-video.controls=true;
-video.playsInline=true;
-video.style.width='100%';
-result.appendChild(video);
-
-const link=document.createElement('a');
-link.href=url;
-link.download='sheru-image-to-video.mp4';
-link.textContent='⬇️ Download Video';
-link.style.display='block';
-link.style.marginTop='12px';
-link.style.color='#e8b849';
-result.appendChild(link);
-
-}catch(error){
-result.textContent='❌ '+error.message;
-}finally{
-button.disabled=false;
-button.textContent='Generate Video from Image';
-}
-}
-
-// STORY GENERATOR
-async function generateAIStory(){
-const prompt=document.getElementById('aiPrompt').value.trim();
-const language=document.getElementById('aiLanguage').value;
-const result=document.getElementById('aiResult');
-const button=document.getElementById('aiBtn');
-
-if(!prompt){alert('पहले कहानी का विषय लिखें');return;}
-
-button.disabled=true;
-button.textContent='Generating...';
-result.textContent='🦁 Agnes AI आपकी कहानी लिख रहा है।';
-
-try{
-const response=await fetch('/.netlify/functions/generate-text',{
-method:'POST',
-headers:{'Content-Type':'application/json'},
-body:JSON.stringify({
-task:'Write a creative and engaging story in '+language+'. Include a suitable title and a satisfying ending.',
-prompt:prompt
-})
-});
-
-const data=await response.json();
-if(!response.ok)throw new Error(data.error||'AI Story generation failed');
-if(!data.result)throw new Error('AI ने कोई कहानी नहीं दी');
-
-result.textContent=data.result;
-
-}catch(error){
-result.textContent='❌ Error: '+error.message;
-}finally{
-button.disabled=false;
-button.textContent='Generate AI Story';
-}
-}
-
-function copyStory(){
-const text=document.getElementById('aiResult').textContent;
-if(!text||text.includes('यहाँ दिखाई देगी')){
-alert('पहले कहानी Generate करें');return;
-}
-copyText(text);
-}
-
-// STORY TO VIDEO SCENES
 async function generateScenes(){
-const story=document.getElementById('sceneStory').value.trim();
-const result=document.getElementById('sceneResult');
-const button=document.getElementById('sceneBtn');
-
-if(!story){
-alert('पहले पूरी कहानी डालें');
-return;
+ const story=$('sceneStory').value.trim();if(!story){alert('पहले पूरी कहानी डालें।');return}
+ $('sceneBtn').disabled=true;$('sceneResult').textContent='⏳ Scenes तैयार हो रहे हैं...';
+ try{const r=await fetch('/.netlify/functions/generate-scenes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({story})});let d={};try{d=await r.json()}catch(e){}if(!r.ok)throw Error(d.error||'Scene generation failed');$('sceneResult').textContent=d.result||'AI ने कोई scene नहीं दिया'}
+ catch(e){$('sceneResult').textContent='❌ '+e.message+'\\nBackend function उपलब्ध और configured होना चाहिए।'}
+ finally{$('sceneBtn').disabled=false}
 }
-
-button.disabled=true;
-button.textContent='Creating Scenes...';
-result.textContent='🎬 Agnes AI आपकी कहानी के वीडियो दृश्य बना रहा है। कृपया प्रतीक्षा करें।';
-
-try{
-const response=await fetch('/.netlify/functions/generate-scenes',{
-method:'POST',
-headers:{'Content-Type':'application/json'},
-body:JSON.stringify({story:story})
-});
-
-const data=await response.json();
-
-if(!response.ok)throw new Error(data.error||'Scene generation failed');
-if(!data.result)throw new Error('AI ने कोई दृश्य नहीं बनाया');
-
-result.textContent=data.result;
-
-}catch(error){
-result.textContent='❌ Error: '+error.message;
-}finally{
-button.disabled=false;
-button.textContent='Generate Video Scenes';
-}
-}
-
-function copyScenes(){
-const text=document.getElementById('sceneResult').textContent;
-if(!text||text.includes('दृश्य यहाँ दिखाई देंगे')){
-alert('पहले Scenes Generate करें');
-return;
-}
-copyText(text);
-}
-
-function copyText(text){
-if(navigator.clipboard&&window.isSecureContext){
-navigator.clipboard.writeText(text)
-.then(()=>alert('Copied successfully!'))
-.catch(()=>alert('Copy नहीं हो पाया।'));
-}else{
-alert('Copy के लिए HTTPS वेबसाइट खोलें।');
-}
-}
-
-// AI IMAGE GENERATOR
+function copyResult(id){const t=$(id).innerText;navigator.clipboard?.writeText(t).then(()=>alert('Copied!')).catch(()=>alert('Copy नहीं हो पाया।'))}
 function generateImage(){
-
-const prompt=document.getElementById('imagePrompt').value.trim();
-const status=document.getElementById('imageStatus');
-const img=document.getElementById('generatedImage');
-const link=document.getElementById('downloadImage');
-const button=document.getElementById('imageBtn');
-
-if(!prompt){
-alert('पहले Image Prompt लिखें');
-return;
+ const prompt=$('imagePrompt').value.trim();if(!prompt){alert('Image Prompt लिखें।');return}
+ const img=$('generatedImage'),status=$('imageStatus'),btn=$('imageBtn');btn.disabled=true;status.textContent='⏳ Image service से तस्वीर माँगी जा रही है...';img.style.display='none';$('downloadImage').style.display='none';
+ const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1024&height=1024&nologo=true';
+ img.onload=()=>{img.style.display='block';sessionStorage.setItem('sheruImages',String(Number(sessionStorage.getItem('sheruImages')||0)+1));if($('analyticsImages'))$('analyticsImages').textContent=sessionStorage.getItem('sheruImages');if($('statImages'))$('statImages').textContent=sessionStorage.getItem('sheruImages');status.textContent='Image तैयार है। External service की availability पर निर्भर है।';$('downloadImage').href=url;$('downloadImage').style.display='inline-block';btn.disabled=false};
+ img.onerror=()=>{status.textContent='❌ Image service अभी उपलब्ध नहीं है। बाद में कोशिश करें।';btn.disabled=false};img.src=url;
 }
-
-button.disabled=true;
-button.textContent='Generating Image...';
-status.textContent='⏳ AI तस्वीर बनाने की कोशिश कर रहा है...';
-img.style.display='none';
-link.style.display='none';
-
-const imageURL=
-'https://image.pollinations.ai/prompt/'+
-encodeURIComponent(prompt)+
-'?width=1024&height=1024&nologo=true';
-
-img.onload=function(){
-status.textContent='✅ आपकी AI तस्वीर तैयार है!';
-img.style.display='block';
-link.href=imageURL;
-link.style.display='inline-block';
-link.textContent='⬇️ Open / Save Image';
-button.disabled=false;
-button.textContent='Generate AI Image';
-};
-
-img.onerror=function(){
-status.textContent='❌ Image नहीं बन पाई। सेवा व्यस्त या अनुपलब्ध हो सकती है। थोड़ी देर बाद कोशिश करें।';
-button.disabled=false;
-button.textContent='Generate AI Image';
-};
-
-img.src=imageURL;
-
+function saveCharacter(){
+ const name=$('charName').value.trim(),details=$('charDetails').value.trim();if(!name||!details){alert('Character का नाम और विवरण भरें।');return}
+ const chars=JSON.parse(localStorage.getItem('sheruCharacters')||'[]');chars.unshift({name,role:$('charRole').value,style:$('charStyle').value,details});localStorage.setItem('sheruCharacters',JSON.stringify(chars));$('charResult').textContent='✅ '+name+' की Character Profile सेव हो गई।';$('charName').value='';$('charDetails').value='';renderProjects()
 }
-
-// YOUTUBE UPLOAD PREPARATION
+function renderCharacters(){const chars=JSON.parse(localStorage.getItem('sheruCharacters')||'[]');$('characterList').innerHTML=chars.map(c=>`<article class="project"><div class="thumb">🧑</div><strong>${escapeHTML(c.name)}</strong><small>${escapeHTML(c.role)} · ${escapeHTML(c.style)}</small><p class="muted">${escapeHTML(c.details)}</p></article>`).join('')}
+async function showVideoResult(response,resultId,filename){
+ const blob=await response.blob();if(!blob.type.includes('video'))throw Error('Server ने video file नहीं भेजी।');const url=URL.createObjectURL(blob);const out=$(resultId);out.innerHTML='';const v=document.createElement('video');v.src=url;v.controls=true;v.playsInline=true;v.style.width='100%';out.appendChild(v);const a=document.createElement('a');a.href=url;a.download=filename;a.textContent='⬇️ Download Video';a.style.display='block';a.style.color='#f5c75a';a.style.marginTop='12px';out.appendChild(a)
+}
+async function makeVideo(){
+ const prompt=$('videoPrompt').value.trim();if(!prompt){alert('पहले Video Prompt लिखें।');return}const b=$('videoCreateBtn'),out=$('videoResult');b.disabled=true;out.textContent='⏳ Video generation request भेजी जा रही है...';
+ try{const r=await fetch('/.netlify/functions/generate-video',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt+'. Create a cinematic video of approximately '+$('videoDuration').value})});if(!r.ok){let e={};try{e=await r.json()}catch(x){}throw Error(e.error||'Video generation failed')}await showVideoResult(r,'videoResult','sheru-ai-video.mp4')}
+ catch(e){out.textContent='❌ '+e.message+'\nProvider credits, API setup और Netlify Function configuration जाँचें।'}finally{b.disabled=false}
+}
+async function makeImageVideo(){
+ const file=$('motionImage').files[0],prompt=$('motionPrompt').value.trim();if(!file||!prompt){alert('Image और Motion Prompt दोनों दें।');return}if(file.size>5*1024*1024){alert('Image 5 MB से छोटी होनी चाहिए।');return}const b=$('motionBtn'),out=$('motionResult'),fd=new FormData();fd.append('image',file);fd.append('prompt',prompt);b.disabled=true;out.textContent='⏳ Image-to-video request भेजी जा रही है...';
+ try{const r=await fetch('/.netlify/functions/generate-video',{method:'POST',body:fd});if(!r.ok){let e={};try{e=await r.json()}catch(x){}throw Error(e.error||'Image to Video failed')}await showVideoResult(r,'motionResult','sheru-image-to-video.mp4')}
+ catch(e){out.textContent='❌ '+e.message+'\nइस सुविधा के लिए backend को multipart image request सपोर्ट करना होगा।'}finally{b.disabled=false}
+}
 function prepareUpload(){
-let f=document.getElementById('videoFile').files[0];
-let t=document.getElementById('title').value;
-if(!f||!t){alert('वीडियो और Title दोनों चुनें');return;}
-
-document.getElementById('uploadResult').textContent=
-'वीडियो: '+f.name+
-'\nTitle: '+t+
-'\nVisibility: '+document.getElementById('visibility').value+
-'\n\nयह केवल Upload की तैयारी है। वास्तविक YouTube Upload के लिए API कनेक्शन बाकी है।';
+ const f=$('videoFile').files[0],title=$('uploadTitle').value.trim();if(!f||!title){alert('Video file और Title दोनों भरें।');return}
+ $('uploadResult').textContent='Video: '+f.name+'\\nTitle: '+title+'\\nVisibility: '+$('visibility').value+'\\nTags: '+$('uploadTags').value+'\\n\\nयह केवल तैयारी है। वास्तविक YouTube upload के लिए सुरक्षित Google OAuth और YouTube API integration बाकी है।'
 }
-
-// CHANNEL CUSTOMIZER
-function saveChannel(){
-let n=document.getElementById('channelName').value;
-let d=document.getElementById('channelDesc').value;
-document.getElementById('channelResult').textContent=
-'Channel Name: '+n+
-'\nDescription: '+d+
-'\n\nयह प्रीव्यू है। YouTube पर सेव करने के लिए API कनेक्शन जरूरी है।';
+function makeThumbnail(){
+ const canvas=$('thumbCanvas'),ctx=canvas.getContext('2d'),file=$('thumbFile').files[0],text=$('thumbText').value.trim()||'MY NEW VIDEO';
+ const draw=img=>{ctx.fillStyle='#15100a';ctx.fillRect(0,0,1280,720);if(img){const scale=Math.max(1280/img.width,720/img.height),w=img.width*scale,h=img.height*scale;ctx.drawImage(img,(1280-w)/2,(720-h)/2,w,h)}else{const g=ctx.createLinearGradient(0,0,1280,720);g.addColorStop(0,'#241204');g.addColorStop(1,'#090b15');ctx.fillStyle=g;ctx.fillRect(0,0,1280,720)}ctx.fillStyle='rgba(0,0,0,.42)';ctx.fillRect(0,0,1280,720);ctx.strokeStyle='#f6bd35';ctx.lineWidth=12;ctx.strokeRect(12,12,1256,696);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 86px Arial';ctx.lineWidth=12;ctx.strokeStyle='#080808';ctx.strokeText(text.toUpperCase(),640,360,1120);ctx.fillStyle='#ffe078';ctx.fillText(text.toUpperCase(),640,360,1120);canvas.style.display='block';$('thumbDownload').style.display='inline-block';$('thumbResult').textContent='Thumbnail preview तैयार है।'}
+ if(file){const im=new Image();im.onload=()=>draw(im);im.onerror=()=>draw(null);im.src=URL.createObjectURL(file)}else draw(null)
 }
-
-// THUMBNAIL PREVIEW
-function previewThumb(){
-let f=document.getElementById('thumbFile').files[0];
-let t=document.getElementById('thumbText').value;
-document.getElementById('thumbResult').textContent=
-'Thumbnail Text: '+t+
-'\nImage: '+(f?f.name:'कोई Image नहीं चुनी गई');
-}
-
+function downloadThumbnail(){const a=document.createElement('a');a.download='sheru-thumbnail.png';a.href=$('thumbCanvas').toDataURL('image/png');a.click()}
+function loadVoices(){const sel=$('voiceChoice');if(!sel||!('speechSynthesis' in window))return;const voices=speechSynthesis.getVoices();sel.innerHTML='';voices.forEach((v,i)=>{const o=document.createElement('option');o.value=i;o.textContent=v.name+' ('+v.lang+')';sel.appendChild(o)})}
+function speakText(){const t=$('voiceText').value.trim();if(!t){alert('पहले text लिखें।');return}if(!('speechSynthesis' in window)){alert('इस browser में voice preview उपलब्ध नहीं है।');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=speechSynthesis.getVoices()[Number($('voiceChoice').value)||0];if(v)u.voice=v;u.rate=Number($('voiceRate').value)||1;speechSynthesis.speak(u)}
+function stopVoice(){if('speechSynthesis' in window)speechSynthesis.cancel()}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+$('editVideoFile')?.addEventListener('change',e=>{const f=e.target.files[0],v=$('editVideoPreview');if(!f)return;if(v.dataset.url)URL.revokeObjectURL(v.dataset.url);const u=URL.createObjectURL(f);v.dataset.url=u;v.src=u;v.style.display='block';v.load()});
+renderProjects();
 </script>
 </body>
 </html>
